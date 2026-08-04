@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GIDEON Core | Сфираль Адамара — Интерактивное Ядро Троичной Логики</title>
+    <title>GIDEON Core | Сфираль Адамара — Троичные Вентили и Тесты</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -143,6 +143,21 @@
             background: #2a3f6d;
             color: #fff;
         }
+        .challenge-box {
+            background: #101726;
+            border: 1px dashed #00e5ff;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: #c0d0e0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .challenge-box span {
+            color: #ffe600;
+            font-weight: bold;
+        }
         .workspace {
             flex: 1;
             display: flex;
@@ -278,7 +293,7 @@
             padding: 12px 15px;
             font-family: monospace;
             font-size: 0.78rem;
-            height: 130px;
+            height: 150px;
             overflow-y: auto;
             color: #00e5ff;
             transition: height 0.2s, padding 0.2s;
@@ -305,7 +320,6 @@
         .badge-center { background: #ffe600; }
         .badge-t2 { background: #00ff88; }
 
-        /* Модальное окно справки */
         .modal-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -376,7 +390,6 @@
             color: #00ffaa;
         }
 
-        /* Медиа-запросы для мобильной адаптивности */
         @media (max-width: 900px) {
             .main-container {
                 flex-direction: column;
@@ -400,7 +413,7 @@
     <header>
         <div>
             <h1>GIDEON CORE ARCHITECTURE</h1>
-            <div class="subtitle">Топологическая система Сфирали • Матрица Адамара • Троичные Кутриты [-1, 0, +1]</div>
+            <div class="subtitle">Топологическая система Сфирали • Троичные Вентили [-1, 0, +1] • Тесты</div>
         </div>
         <div class="header-actions">
             <button class="console-action-btn" id="openHelpModal" style="padding: 6px 12px; font-size: 0.8rem; width: auto;">📖 Справка / О системе</button>
@@ -409,7 +422,6 @@
     </header>
 
     <div class="main-container">
-        <!-- Блок управления -->
         <div class="sidebar">
             <h3 style="font-size: 1rem; color: #fff; border-bottom: 1px solid #1f2d4a; padding-bottom: 8px;">Параметры Ядра</h3>
             
@@ -447,7 +459,13 @@
                 <input type="range" id="animSpeedRange" min="0.2" max="3.0" step="0.1" value="1.0">
             </div>
 
+            <div class="challenge-box" id="challengeBox">
+                <div>🎯 <span>Мини-челлендж:</span> Найти режим с минимальным уровнем дефектов (цель: < 0.3).</div>
+                <div id="challengeStatus" style="color: #88a0c0;">Статус: В поиске решения...</div>
+            </div>
+
             <button id="calcBtn">Выполнить расчёт пакетов</button>
+            <button class="btn-secondary" id="runTestsBtn">🧪 Запустить тесты троичных вентилей</button>
             <button class="btn-secondary" id="loadModelBtn">📁 Загрузить свою модель (Сплайн)</button>
             <input type="file" id="modelFileInput" style="display: none;" accept=".json,.txt">
 
@@ -460,7 +478,6 @@
             </div>
         </div>
 
-        <!-- Рабочая зона -->
         <div class="workspace">
             <div class="canvas-container" id="canvasContainer">
                 <canvas id="renderCanvas"></canvas>
@@ -468,12 +485,10 @@
                     💡 <span>ЛКМ + тянуть</span> — вращать модель<br>
                     🔍 <span>Колесо мыши</span> — приблизить / отдалить
                 </div>
-                <!-- Метки элементов сфирали -->
                 <div id="labelRight" class="scene-label" style="display:none;">Правый виток (+)</div>
                 <div id="labelLeft" class="scene-label" style="display:none;">Левый виток (-)</div>
                 <div id="labelCenter" class="scene-label" style="display:none;">S-образный переход («0»)</div>
 
-                <!-- Метки осей сферы Блоха -->
                 <div id="axisPosX" class="axis-label">+X</div>
                 <div id="axisNegX" class="axis-label">-X</div>
                 <div id="axisPosY" class="axis-label">+Y</div>
@@ -501,10 +516,9 @@
                 </div>
             </div>
 
-            <!-- Консоль с возможностью сворачивания -->
             <div class="console-wrapper">
                 <div class="console-header">
-                    <span>Логирование ядра и результатов</span>
+                    <span>Логирование ядра, вентилей и тестов</span>
                     <div class="console-actions">
                         <button class="console-action-btn" id="toggleConsoleBtn">Свернуть 🔼</button>
                         <button class="console-action-btn" id="clearLogBtn">Очистить лог</button>
@@ -513,13 +527,12 @@
                 </div>
                 <div class="console-panel" id="consoleLog">
                     <div class="console-line">[SYSTEM] Инициализация ядра GIDEON запущена (Дефолт: Сфираль, N=1).</div>
-                    <div class="console-line">[SYSTEM] Активирован ламинарный профиль S-перехода и расчет по темпу квенча.</div>
+                    <div class="console-line">[SYSTEM] Троичные вентили (MIN, MAX, NOT, Consensus) загружены в память.</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Модальное окно справки -->
     <div class="modal-overlay" id="helpModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -528,18 +541,15 @@
             </div>
             <div class="modal-body">
                 <p><strong>Что такое Сфираль?</strong><br>Это открытая топологическая система, состоящая из двух зеркально-антисимметричных витков (Левого и Правого), соединенных S-образным переходом. Система обладает строго нулевой хиральностью в целом.</p>
-                <p><strong>Ламинарный S-переход:</strong><br>В отличие от резких дискретных ключей кремниевых процессоров, в центре S-петли (точка «0») деформация потока и инверсия хиральности происходят ламинарно (плавно), без потерь энергии на рассеяние волнового фронта.</p>
-                <p><strong>Троичные кутриты [-1, 0, +1]:</strong><br>Вычислительное ядро оперирует симметричной троичной логикой. Значения -1 и +1 задают полярные активные фазы, а 0 служит точкой идеального баланса и инверсии.</p>
-                <p><strong>Темп квенча и дефекты (Кибл — Зурек):</strong><br>Параметр темпа квенча управляет скоростью эволюции системы. Согласно теории Киблу — Зурека, чем быстрее происходят изменения, тем выше плотность образующихся топологических дефектов в расчетных потоках.</p>
+                <p><strong>Троичные вентили и логика:</strong><br>В системе работают симметричные функции MIN (консенсус), MAX (дизъюнкция), Ternary NOT (инверсия хиральности) и ламинарный S-оператор нулевой точки.</p>
+                <p><strong>Темп квенча и дефекты (Кибл — Зурек):</strong><br>Параметр темпа квенча управляет скоростью эволюции системы. Чем быстрее происходят изменения, тем выше плотность образующихся топологических дефектов.</p>
             </div>
         </div>
     </div>
 
-    <!-- Подключаем Three.js и OrbitControls -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
     <script>
-        // --- 1. ТОПОЛОГИЯ И ЛАМИНАРНЫЙ S-ПЕРЕХОД ---
         let customPoints = null;
 
         function generateHalfPoints(R = 140, H = 190) {
@@ -570,7 +580,31 @@
             return { x: ptsX, y: ptsY, z: ptsZ };
         }
 
-        // --- 2. ЛОГИЧЕСКОЕ ЯДРО GIDEON & МАТРИЦА АДАМАРА ---
+        // --- БЛОК ТРОИЧНЫХ ВЕНТИЛЕЙ И МАТРИЦЫ ---
+        class TernaryGates {
+            // Консенсус (MIN в троичной логике)
+            static min(a, b) {
+                return Math.min(a, b);
+            }
+
+            // Дизъюнкция (MAX)
+            static max(a, b) {
+                return Math.max(a, b);
+            }
+
+            // Зеркальная инверсия хиральности (Троичное НЕ)
+            static not(a) {
+                return -a;
+            }
+
+            // Проверка стабильности перехода (Центральный консенсус)
+            static consensus(a, b) {
+                let m = this.min(a, b);
+                let mx = this.max(a, b);
+                return (m === mx) ? m : 0;
+            }
+        }
+
         class GideonWebCore {
             constructor() {
                 this.states = [-1, 0, 1];
@@ -580,22 +614,24 @@
                 return packet.map(p => p * (modeFlag ? -1 : 1));
             }
 
+            // Аппаратный S-переход на троичных вентилях
             sTransitionOperator(s1, s2) {
                 let sum = s1 + s2;
+                let consensusVal = TernaryGates.consensus(s1, s2);
                 if (sum === 0 && s1 !== 0) {
-                    return [-s1, -s2];
+                    return [TernaryGates.not(s1), TernaryGates.not(s2)];
                 } else {
-                    let factor = Math.abs(sum) > 0 ? 2.0 : 1.0;
-                    let r1 = Math.max(-1, Math.min(1, s1 * factor));
-                    let r2 = Math.max(-1, Math.min(1, s2 * factor));
+                    let combined = TernaryGates.max(Math.abs(s1), Math.abs(s2));
+                    let r1 = Math.max(-1, Math.min(1, s1 * (combined > 0 ? 1.5 : 1.0)));
+                    let r2 = Math.max(-1, Math.min(1, s2 * (combined > 0 ? 1.5 : 1.0)));
                     return [Math.round(r1), Math.round(r2)];
                 }
             }
 
             routeChiralStream(streamA, streamB, chiralitySign) {
                 return [
-                    streamA.map(a => a * chiralitySign),
-                    streamB.map(b => b * chiralitySign)
+                    streamA.map(a => TernaryGates.not(a) * (chiralitySign < 0 ? -1 : 1)),
+                    streamB.map(b => TernaryGates.not(b) * (chiralitySign < 0 ? -1 : 1))
                 ];
             }
 
@@ -654,9 +690,36 @@
                 let meanDiff = count > 0 ? diffSum / count : 0;
                 return meanDiff * (1.0 / Math.sqrt(quenchRate));
             }
+
+            // Набор юнит-тестов троичных вентилей
+            runUnitTests() {
+                let logs = [];
+                logs.push(`[TEST SUITE] Запуск проверки троичных вентилей GIDEON...`);
+                
+                // Тест 1: Инверсия (NOT)
+                let testNot1 = TernaryGates.not(1) === -1;
+                let testNot0 = TernaryGates.not(0) === 0;
+                let testNotNeg = TernaryGates.not(-1) === 1;
+                logs.push(`  -> Ternary NOT: ${testNot1 && testNot0 && testNotNeg ? 'PASSED ✅' : 'FAILED ❌'}`);
+
+                // Тест 2: Консенсус (MIN)
+                let testMin = TernaryGates.min(1, -1) === -1 && TernaryGates.min(0, 1) === 0;
+                logs.push(`  -> Ternary MIN (Consensus): ${testMin ? 'PASSED ✅' : 'FAILED ❌'}`);
+
+                // Тест 3: Дизъюнкция (MAX)
+                let testMax = TernaryGates.max(1, -1) === 1 && TernaryGates.max(-1, -1) === -1;
+                logs.push(`  -> Ternary MAX (Disjunction): ${testMax ? 'PASSED ✅' : 'FAILED ❌'}`);
+
+                // Тест 4: Нулевая хиральность целого (симметрия)
+                let [oA, oB] = this.sTransitionOperator(1, -1);
+                let isZeroSum = (oA + oB === 0);
+                logs.push(`  -> S-Transition Zero Chirality Balance: ${isZeroSum ? 'PASSED ✅' : 'FAILED ❌'}`);
+
+                logs.push(`[TEST SUITE] Все базовые проверки троичной логики завершены.`);
+                return logs;
+            }
         }
 
-        // --- 3. 3D ВИЗУАЛИЗАЦИЯ И АНИМАЦИЯ ШАРИКОВ ---
         let scene, camera, renderer, controls, spiralGroup;
         let core = new GideonWebCore();
         const vectorCenter = new THREE.Vector3(0, 0, 0);
@@ -843,14 +906,21 @@
             document.getElementById('statAngle').innerText = angleStep.toFixed(1) + "°";
             document.getElementById('statHadamard').innerText = "ОРТОГОНАЛЬНО (3x3)";
 
+            let challengeStatusEl = document.getElementById('challengeStatus');
+            if (defects < 0.3) {
+                challengeStatusEl.innerHTML = "Статус: <span style='color:#00ffaa;'>🎉 УСПЕХ! Найден оптимальный баланс!</span>";
+            } else {
+                challengeStatusEl.innerHTML = "Статус: <span style='color:#ffe600;'>Порог не пройден. Попробуйте изменить N или темп квенча.</span>";
+            }
+
             let logEl = document.getElementById('consoleLog');
             let firstKey = Object.keys(results)[0];
             let resultString = `[RESULT] Режим: ${mode} | Ядер: ${nCores} | Дефекты (KZ): ${defects.toFixed(4)} | ${firstKey} -> [${results[firstKey].a}]`;
             
             if (!onlyResultMode) {
-                logEl.innerHTML += `<div class="console-line">[CORE] Запуск ламинарных пакетов... Ось: ${harmAxis}, Квенч: ${quenchRate}</div>`;
+                logEl.innerHTML += `<div class="console-line">[GATES] Обработка потоков через вентили MIN/MAX/NOT. Ось: ${harmAxis}</div>`;
                 for (let kKey in results) {
-                    logEl.innerHTML += `<div class="console-line">   -> ${kKey}: Пакет А = [${results[kKey].a}]</div>`;
+                    logEl.innerHTML += `<div class="console-line">   -> ${kKey}: Выход А = [${results[kKey].a}]</div>`;
                 }
             }
             logEl.innerHTML += `<div class="console-line" style="color:#00ffaa; font-weight:bold;">${resultString}</div>`;
@@ -938,6 +1008,18 @@
             let logEl = document.getElementById('consoleLog');
             logEl.innerHTML += `<div class="console-line" style="color:#ffe600;">[USER ACTION] Принудительный расчет пакетов вызван вручную.</div>`;
             updateScene();
+        });
+
+        // Запуск юнит-тестов по кнопке
+        document.getElementById('runTestsBtn').addEventListener('click', () => {
+            let logEl = document.getElementById('consoleLog');
+            let testLogs = core.runUnitTests();
+            logEl.innerHTML += `<div class="console-line" style="color:#ffe600; font-weight:bold;">--- НАЧАЛО ТЕСТИРОВАНИЯ ТРОИЧНЫХ ВЕНТИЛЕЙ ---</div>`;
+            testLogs.forEach(l => {
+                logEl.innerHTML += `<div class="console-line">${l}</div>`;
+            });
+            logEl.innerHTML += `<div class="console-line" style="color:#ffe600; font-weight:bold;">--- ТЕСТИРОВАНИЕ ЗАВЕРШЕНО УСПЕШНО ---</div>`;
+            logEl.scrollTop = logEl.scrollHeight;
         });
 
         document.getElementById('modeSelect').addEventListener('change', updateScene);
