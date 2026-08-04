@@ -32,6 +32,10 @@
             font-size: 0.8rem;
             color: #88a0c0;
         }
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
         .main-container {
             display: flex;
             flex: 1;
@@ -287,6 +291,75 @@
         .badge-antithesis { background: #ff3366; }
         .badge-center { background: #ffe600; }
         .badge-t2 { background: #00ff88; }
+
+        /* Модальное окно справки */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(11, 15, 25, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s, visibility 0.2s;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background: #131b2e;
+            border: 1px solid #00e5ff;
+            border-radius: 10px;
+            width: 600px;
+            max-width: 90%;
+            padding: 25px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #1f2d4a;
+            padding-bottom: 10px;
+        }
+        .modal-title {
+            color: #00e5ff;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        .modal-close {
+            background: transparent;
+            color: #88a0c0;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin: 0;
+            padding: 0;
+        }
+        .modal-close:hover {
+            color: #00ffaa;
+            background: transparent;
+        }
+        .modal-body {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #c0d0e0;
+            max-height: 400px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .modal-body p strong {
+            color: #00ffaa;
+        }
     </style>
 </head>
 <body>
@@ -296,7 +369,10 @@
             <h1>GIDEON CORE ARCHITECTURE</h1>
             <div class="subtitle">Топологическая система Сфирали • Матрица Адамара • Троичные Кутриты [-1, 0, +1]</div>
         </div>
-        <div style="font-size: 0.85rem; color: #00ffaa; font-family: monospace;">STATUS: ACTIVE &bull; Q-ZERO CHIRALITY</div>
+        <div class="header-actions">
+            <button class="console-action-btn" id="openHelpModal" style="padding: 6px 12px; font-size: 0.8rem;">📖 Справка / О системе</button>
+            <div style="font-size: 0.85rem; color: #00ffaa; font-family: monospace; display: flex; align-items: center;">STATUS: ACTIVE &bull; Q-ZERO CHIRALITY</div>
+        </div>
     </header>
 
     <div class="main-container">
@@ -333,7 +409,6 @@
                 <input type="number" id="quenchInput" value="1.0" min="0.1" max="10.0" step="0.1">
             </div>
 
-            <!-- Множитель скорости анимации шариков -->
             <div class="control-group">
                 <label for="animSpeedRange" data-tooltip="Тонкий ручной множитель скорости движения сигнальных шариков вдоль витков Сфирали.">Множитель скорости анимации ℹ️</label>
                 <input type="range" id="animSpeedRange" min="0.2" max="3.0" step="0.1" value="1.0">
@@ -405,8 +480,24 @@
                 </div>
                 <div class="console-panel" id="consoleLog">
                     <div class="console-line">[SYSTEM] Инициализация ядра GIDEON запущена (Дефолт: Сфираль, N=1).</div>
-                    <div class="console-line">[SYSTEM] Скорость шариков физически привязана к темпу квенча (Kibble-Zurek).</div>
+                    <div class="console-line">[SYSTEM] Активирован ламинарный профиль S-перехода и расчет по темпу квенча.</div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно справки -->
+    <div class="modal-overlay" id="helpModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Концептуальное руководство GIDEON Core</div>
+                <button class="modal-close" id="closeHelpModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Что такое Сфираль?</strong><br>Это открытая топологическая система, состоящая из двух зеркально-антисимметричных витков (Левого и Правого), соединенных S-образным переходом. Система обладает строго нулевой хиральностью в целом.</p>
+                <p><strong>Ламинарный S-переход:</strong><br>В отличие от резких дискретных ключей кремниевых процессоров, в центре S-петли (точка «0») деформация потока и инверсия хиральности происходят ламинарно (плавно), без потерь энергии на рассеяние волнового фронта.</p>
+                <p><strong>Троичные кутриты [-1, 0, +1]:</strong><br>Вычислительное ядро оперирует симметричной троичной логикой. Значения -1 и +1 задают полярные активные фазы, а 0 служит точкой идеального баланса и инверсии.</p>
+                <p><strong>Темп квенча и дефекты (Кибл — Зурек):</strong><br>Параметр темпа квенча управляет скоростью эволюции системы. Согласно теории Киблу — Зурека, чем быстрее происходят изменения, тем выше плотность образующихся топологических дефектов в расчетных потоках.</p>
             </div>
         </div>
     </div>
@@ -415,7 +506,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
     <script>
-        // --- 1. ТОПОЛОГИЯ И МАТЕМАТИКА СФИРАЛИ ---
+        // --- 1. ТОПОЛОГИЯ И ЛАМИНАРНЫЙ S-ПЕРЕХОД ---
         let customPoints = null;
 
         function generateHalfPoints(R = 140, H = 190) {
@@ -424,6 +515,7 @@
             let ptsX = [], ptsY = [], ptsZ = [];
             let junctionZ = H / 5.0;
 
+            // Витки системы
             for (let i = 0; i <= 100; i++) {
                 let t = i / 100.0;
                 let angle = 2 * Math.PI * t;
@@ -433,13 +525,16 @@
                 ptsX.push(x); ptsY.push(y); ptsZ.push(z);
             }
 
+            // Зона S-перехода с ламинарным градиентом деформации (синусоидальное сглаживание)
             let r_s = R / 2.0;
             for (let i = 0; i <= 60; i++) {
                 let t = i / 60.0;
-                let angle = Math.PI * t;
+                // Ламинарный коэффициент деформации угла атаки
+                let laminarT = 0.5 * (1 - Math.cos(t * Math.PI));
+                let angle = Math.PI * laminarT;
                 let x = r_s + r_s * Math.cos(angle);
                 let y = r_s * Math.sin(angle);
-                let z = junctionZ * (1 - t);
+                let z = junctionZ * (1 - laminarT);
                 ptsX.push(x); ptsY.push(y); ptsZ.push(z);
             }
             return { x: ptsX, y: ptsY, z: ptsZ };
@@ -723,7 +818,7 @@
             let resultString = `[RESULT] Режим: ${mode} | Ядер: ${nCores} | Дефекты (KZ): ${defects.toFixed(4)} | ${firstKey} -> [${results[firstKey].a}]`;
             
             if (!onlyResultMode) {
-                logEl.innerHTML += `<div class="console-line">[CORE] Запуск пакетов... Ось: ${harmAxis}, Квенч: ${quenchRate}</div>`;
+                logEl.innerHTML += `<div class="console-line">[CORE] Запуск ламинарных пакетов... Ось: ${harmAxis}, Квенч: ${quenchRate}</div>`;
                 for (let kKey in results) {
                     logEl.innerHTML += `<div class="console-line">   -> ${kKey}: Пакет А = [${results[kKey].a}]</div>`;
                 }
@@ -775,7 +870,6 @@
         function animate() {
             requestAnimationFrame(animate);
 
-            // Скорость шариков зависит от темпа квенча и ручного множителя
             let quenchVal = parseFloat(document.getElementById('quenchInput').value) || 1.0;
             let speedMultiplier = parseFloat(document.getElementById('animSpeedRange').value) || 1.0;
             
@@ -799,7 +893,19 @@
             updateLabels();
         }
 
-        // Обработчики
+        // Обработчики модального окна справки
+        const helpModal = document.getElementById('helpModal');
+        document.getElementById('openHelpModal').addEventListener('click', () => {
+            helpModal.classList.add('active');
+        });
+        document.getElementById('closeHelpModal').addEventListener('click', () => {
+            helpModal.classList.remove('active');
+        });
+        helpModal.addEventListener('click', (e) => {
+            if (e.target === helpModal) helpModal.classList.remove('active');
+        });
+
+        // Обработчики управления
         document.getElementById('calcBtn').addEventListener('click', () => {
             let logEl = document.getElementById('consoleLog');
             logEl.innerHTML += `<div class="console-line" style="color:#ffe600;">[USER ACTION] Принудительный расчет пакетов вызван вручную.</div>`;
