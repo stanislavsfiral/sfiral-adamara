@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GIDEON Core | Сфираль Адамара — Интерактивное Ядро Троичной Логики</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -21,6 +22,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
         }
         h1 {
             font-size: 1.25rem;
@@ -35,6 +38,8 @@
         .header-actions {
             display: flex;
             gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
         }
         .main-container {
             display: flex;
@@ -55,6 +60,7 @@
             flex-direction: column;
             gap: 15px;
             box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            flex-shrink: 0;
         }
         .control-group {
             display: flex;
@@ -101,6 +107,7 @@
             font-size: 0.9rem;
             outline: none;
             transition: border-color 0.2s;
+            width: 100%;
         }
         input[type="range"] {
             padding: 0;
@@ -119,6 +126,7 @@
             cursor: pointer;
             transition: background 0.2s, transform 0.1s;
             margin-top: 5px;
+            width: 100%;
         }
         button:hover {
             background: #00ffaa;
@@ -140,6 +148,7 @@
             display: flex;
             flex-direction: column;
             gap: 20px;
+            min-width: 0;
         }
         .canvas-container {
             flex: 1;
@@ -204,7 +213,7 @@
             border-radius: 8px;
             padding: 15px 20px;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 15px;
         }
         .stat-box {
@@ -241,10 +250,13 @@
             font-size: 0.8rem;
             color: #88a0c0;
             border-bottom: 1px solid #1f2d4a;
+            flex-wrap: wrap;
+            gap: 6px;
         }
         .console-actions {
             display: flex;
-            gap: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
         }
         .console-action-btn {
             background: #1f2d4a;
@@ -255,6 +267,7 @@
             font-size: 0.75rem;
             cursor: pointer;
             margin: 0;
+            width: auto;
         }
         .console-action-btn:hover {
             background: #00e5ff;
@@ -305,6 +318,7 @@
             opacity: 0;
             visibility: hidden;
             transition: opacity 0.2s, visibility 0.2s;
+            padding: 15px;
         }
         .modal-overlay.active {
             opacity: 1;
@@ -315,7 +329,7 @@
             border: 1px solid #00e5ff;
             border-radius: 10px;
             width: 600px;
-            max-width: 90%;
+            max-width: 100%;
             padding: 25px;
             box-shadow: 0 12px 40px rgba(0,0,0,0.6);
             display: flex;
@@ -342,6 +356,7 @@
             cursor: pointer;
             margin: 0;
             padding: 0;
+            width: auto;
         }
         .modal-close:hover {
             color: #00ffaa;
@@ -360,6 +375,24 @@
         .modal-body p strong {
             color: #00ffaa;
         }
+
+        /* Медиа-запросы для мобильной адаптивности */
+        @media (max-width: 900px) {
+            .main-container {
+                flex-direction: column;
+                padding: 10px;
+                gap: 10px;
+            }
+            .sidebar {
+                width: 100%;
+            }
+            header {
+                padding: 12px 15px;
+            }
+            .canvas-container {
+                min-height: 380px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -370,7 +403,7 @@
             <div class="subtitle">Топологическая система Сфирали • Матрица Адамара • Троичные Кутриты [-1, 0, +1]</div>
         </div>
         <div class="header-actions">
-            <button class="console-action-btn" id="openHelpModal" style="padding: 6px 12px; font-size: 0.8rem;">📖 Справка / О системе</button>
+            <button class="console-action-btn" id="openHelpModal" style="padding: 6px 12px; font-size: 0.8rem; width: auto;">📖 Справка / О системе</button>
             <div style="font-size: 0.85rem; color: #00ffaa; font-family: monospace; display: flex; align-items: center;">STATUS: ACTIVE &bull; Q-ZERO CHIRALITY</div>
         </div>
     </header>
@@ -515,7 +548,6 @@
             let ptsX = [], ptsY = [], ptsZ = [];
             let junctionZ = H / 5.0;
 
-            // Витки системы
             for (let i = 0; i <= 100; i++) {
                 let t = i / 100.0;
                 let angle = 2 * Math.PI * t;
@@ -525,11 +557,9 @@
                 ptsX.push(x); ptsY.push(y); ptsZ.push(z);
             }
 
-            // Зона S-перехода с ламинарным градиентом деформации (синусоидальное сглаживание)
             let r_s = R / 2.0;
             for (let i = 0; i <= 60; i++) {
                 let t = i / 60.0;
-                // Ламинарный коэффициент деформации угла атаки
                 let laminarT = 0.5 * (1 - Math.cos(t * Math.PI));
                 let angle = Math.PI * laminarT;
                 let x = r_s + r_s * Math.cos(angle);
@@ -893,7 +923,6 @@
             updateLabels();
         }
 
-        // Обработчики модального окна справки
         const helpModal = document.getElementById('helpModal');
         document.getElementById('openHelpModal').addEventListener('click', () => {
             helpModal.classList.add('active');
@@ -905,7 +934,6 @@
             if (e.target === helpModal) helpModal.classList.remove('active');
         });
 
-        // Обработчики управления
         document.getElementById('calcBtn').addEventListener('click', () => {
             let logEl = document.getElementById('consoleLog');
             logEl.innerHTML += `<div class="console-line" style="color:#ffe600;">[USER ACTION] Принудительный расчет пакетов вызван вручную.</div>`;
